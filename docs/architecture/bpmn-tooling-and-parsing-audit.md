@@ -57,9 +57,51 @@ file a human opens and saves.
 - `warnings: []` (no unknown-element warnings for the `sose:` namespace).
 - `sose:profile`, `sose:component` and `sose:binding` preserved, attributes intact.
 - `bpmndi:BPMNShape`, `dc:Bounds`, `bpmndi:BPMNEdge`, `di:waypoint` preserved.
-- Diff against the authored file: whitespace and self-closing-tag spacing only
-  (`<sose:profile .../>` → `<sose:profile ... />`); no element, attribute, namespace
-  declaration or ordering change.
+- Diff against the authored file: whitespace and self-closing-tag spacing only; no
+  element, attribute, namespace declaration or ordering change. The whole diff, with the
+  repeated self-closing-tag hunks elided:
+
+```diff
+--- tests/fixtures/bpmn/profile_roundtrip_sample.bpmn
++++ bpmn-moddle-10.4.0-output.bpmn
+@@ -1,45 +1,40 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+-  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+-  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+-  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+-  xmlns:sose="https://github.com/brunolnetto/sose/spec/bpmn-profile/1.0"
+-  id="Definitions_1" targetNamespace="https://github.com/brunolnetto/sose/collaboration">
++<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:sose="https://github.com/brunolnetto/sose/spec/bpmn-profile/1.0" id="Definitions_1" targetNamespace="https://github.com/brunolnetto/sose/collaboration">
+   <bpmn:collaboration id="Collab_A">
+     <bpmn:extensionElements>
+-      <sose:profile version="1.0" organizationId="trading_company"/>
++      <sose:profile version="1.0" organizationId="trading_company" />
+     </bpmn:extensionElements>
+     <bpmn:participant id="P_O2C" name="Order to Cash" processRef="Proc_O2C">
+       <bpmn:extensionElements>
+-        <sose:component ref="order_to_cash" owner="o2c" kind="process_component"/>
++        <sose:component ref="order_to_cash" owner="o2c" kind="process_component" />
+       </bpmn:extensionElements>
+     </bpmn:participant>
+     <bpmn:messageFlow id="MF_1" name="fulfillment.request" sourceRef="P_O2C" targetRef="P_WF">
+       <bpmn:extensionElements>
+-        <sose:binding contract="warehouse.fulfillment_requested.v1" classification="implemented"/>
++        <sose:binding contract="warehouse.fulfillment_requested.v1" classification="implemented" />
+       </bpmn:extensionElements>
+     </bpmn:messageFlow>
+@@ (identical ` />` spacing hunks for startEvent, task, sequenceFlow, participant) @@
+       <bpmndi:BPMNShape id="Shape_P_O2C" bpmnElement="P_O2C" isHorizontal="true">
+-        <dc:Bounds x="130" y="80" width="600" height="250"/>
++        <dc:Bounds x="130" y="80" width="600" height="250" />
+       </bpmndi:BPMNShape>
+       <bpmndi:BPMNEdge id="Edge_MF_1" bpmnElement="MF_1">
+-        <di:waypoint x="400" y="230"/>
+-        <di:waypoint x="400" y="420"/>
++        <di:waypoint x="400" y="230" />
++        <di:waypoint x="400" y="420" />
+       </bpmndi:BPMNEdge>
+```
 
 Conclusion: extension elements in an own namespace survive an external modeller, so the
 #918 extension design is viable. The modeller normalises formatting, so the repository must
