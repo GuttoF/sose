@@ -87,7 +87,33 @@ the profile requires that to be reported rather than engineered away:
   `warehouse.inventory_available.v1`, which exist nowhere in `src/` or `tests/`; such flows
   are marked hypothetical and stay hypothetical.
 
-## 5. Open questions for the maintainer
+## 5. Recorded review
+
+Two readings of the table above, recorded as required by #916. Both were performed by the
+authoring session, not by an independent reviewer; the maintainer countersigns or rejects
+each resolution when accepting ADR-0020.
+
+### 5.1 BPM / BPMN metamodel perspective
+
+| # | Finding | Resolution |
+|---|---|---|
+| B1 | In BPMN a `messageFlow` may connect pools, activities or events across pool boundaries, not only pools. Mapping it to a `BoundaryBinding` — which is defined between two components (`organization.py:59`) — is only sound when both ends resolve to a participant. | v1 restricts mapped message flows to those whose endpoints resolve to participants; a message flow attached to an inner activity or event is conformant BPMN but reported unmapped. |
+| B2 | A lane is a partition with no execution semantics of its own in BPMN, so categorising it as documentation matches the standard rather than weakening it. | Kept as D, with the ownership invariant stated explicitly so no reader supplies the missing semantics. |
+| B3 | BPMN has no probability construct, so "gateways never become probabilities" forbids an extrapolation, not a standard feature. Keeping the prohibition is still useful because SOSE *does* have probabilistic transition graphs. | Kept, with the rationale named in the table row. |
+| B4 | A message start or catch event in a collaboration is expected by the standard to be the target of a message flow. Making both the flow and the event mapping sites allows two references that disagree. | Open question Q3 below; v1 ships with the event as a mapping site that must cite the *same* contract, and the validator reports disagreement. |
+| B5 | `isExecutable="false"` is the honest value for every process in this profile, since nothing here is executed. | The reference collaborations (#919/#920) must set it; the validator treats `isExecutable="true"` as a violation. |
+
+### 5.2 SOSE composition perspective
+
+| # | Finding | Resolution |
+|---|---|---|
+| S1 | `validate_organization_admission` refuses *any* definition carrying `operational_configs` — "operational policy/calendar/cost references require audited runtime admission" (`organization_admission.py:77`). A profile construct mapping to `OperationalConfigReference` could therefore never be admitted. | No BPMN construct maps to `OperationalConfigReference` in v1. A diagram may cite a policy or calendar as documentation only. |
+| S2 | Likewise, `PhysicalPoolRef` is admitted only against a `PhysicalLedgerView`, and refused outright without one (`organization_admission.py:92`). | No BPMN construct maps to a physical pool in v1; resources are not a diagram concern. |
+| S3 | Builtin manifests are domain-keyed and attest v1 only; admission refuses `process_version != 1` (`organization_admission.py:154`). | A participant's component reference is resolved as-is; the validator surfaces the refusal rather than defaulting a version. |
+| S4 | `statechart_types` must name factories actually registered for the domain (`organization_admission.py:164`). | The profile allows citing `statechart_type` for orientation, and #923 checks the citation, but a diagram never defines or derives a StateChart. |
+| S5 | Only `warehouse_fulfillment` currently attests ingress/egress contracts in `builtin_process_manifests()` (#784 A14). Most pilot message flows will therefore fail the three-attestation rule. | Expected and published as diagnostics; the profile forbids fixing manifests to make a diagram pass. |
+
+## 6. Open questions for the maintainer
 
 - **Q1:** are embedded subprocesses (C) worth keeping in v1, or deferred to X until a
   pilot needs one?
